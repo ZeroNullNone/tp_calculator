@@ -15,6 +15,11 @@
 * { box-sizing:border-box }
 body,h1,h2,h3,p { margin:0 }
 main { width:min(1112px,calc(100% - 64px)); margin:0 auto; padding:44px 0 52px }
+.page-nav { display:flex; gap:24px; margin:0 0 28px; border-bottom:1px solid var(--line) }
+.page-nav a { padding:0 0 10px; color:var(--muted); border-bottom:2px solid transparent; font-size:14px; font-weight:550; text-decoration:none }
+.page-nav a:hover { color:var(--ink) }
+.page-nav [aria-current] { color:var(--active); border-color:currentColor }
+a:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid var(--focus); outline-offset:2px }
 .intro { display:flex; gap:15px; align-items:center; margin-bottom:26px }
 .intro img { flex:none }
 h1,h2,h3 { letter-spacing:-.048em }
@@ -38,6 +43,8 @@ input::placeholder { color:var(--muted); font:13px var(--sans); opacity:.88 }
 .trade-foot { justify-content:flex-start; flex-wrap:wrap; gap:8px 28px; margin-top:14px }
 :where(.trade-foot,.allocation-foot) b { color:var(--ink); margin-left:5px; font:600 14px var(--mono) }
 #direction { padding:3px 9px; border-radius:5px; color:var(--ink); background:var(--soft); font-size:12px; font-weight:650 }
+#direction[data-side="Long"] { color:var(--green); background:#203a2c }
+#direction[data-side="Short"] { color:var(--red); background:#42292c }
 .add,.preset-action { border-radius:6px; border:1px solid var(--line); background:var(--soft); font-size:13px; font-weight:600 }
 .add { background:var(--active); color:var(--on-active); padding:6px 11px; border-color:var(--active) }
 .add:hover { filter:brightness(1.1) }

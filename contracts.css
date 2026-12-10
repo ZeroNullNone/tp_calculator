@@ -1,0 +1,75 @@
+.contract-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; }
+.contract-switch a { min-width: 90px; padding: 6px 14px; border-radius: 5px; color: var(--muted); text-align: center; text-decoration: none; font-weight: 550; }
+.contract-switch a:hover { color: var(--ink); }
+.contract-switch [aria-current] { background: var(--tint); color: var(--active); }
+.contract-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.risk-hint { margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
+.sizing { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
+.sizing small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+#budget-note { margin-bottom: 0; }
+.unit-field {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+}
+.unit-field:focus-within { border-color: var(--focus); }
+.unit-field:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.unit-field input:focus-visible { outline: 0; }
+.unit-field:has([aria-invalid="true"]) { border-color: var(--red); }
+.unit-field input[type="number"] {
+  height: 42px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  appearance: textfield;
+}
+.unit-field input::-webkit-inner-spin-button { appearance: none; }
+.unit-field span { margin-right: 10px; font: 550 12px var(--sans); color: var(--muted); }
+.contract-fields select {
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 10px;
+  font: 16px var(--sans);
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+}
+
+.contract-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+.contract-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.pnl > span, .contract-card dt { color: var(--muted); font-size: 13px; }
+.symbol { padding: 3px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--accent); font-size: 11px; font-weight: 650; letter-spacing: .035em; }
+.pnl { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 6px; margin: 22px 0 15px; padding: 14px 16px; border-radius: 7px; background: var(--soft); }
+.pnl strong { grid-column: 1 / -1; }
+.contract-card small { font-size: 12px; color: var(--muted); font-weight: 450; }
+#margin-equivalent { display: block; }
+.pnl strong { display: block; font-size: clamp(23px, 3.2vw, 38px); font-weight: 550; line-height: 1.25; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.contract-card dl, .contract-card dd { margin: 0; }
+.contract-card dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
+.contract-card dd { text-align: right; font-weight: 550; overflow-wrap: anywhere; min-width: 0; }
+.contract-card dl > div:last-child { border-top: 1px solid var(--line); padding: 13px 0 0; margin-top: 6px; }
+.estimate-note, .formula-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.estimate-note { margin: 16px 0; }
+.formula-note { margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.formula-note summary { width: fit-content; cursor: pointer; color: var(--ink); font-weight: 550; }
+.formula-note p { margin-top: 8px; max-width: 85ch; }
+.formula-note a { color: var(--active); }
+@media (max-width: 760px) {
+  .contract-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sizing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sizing > :first-child { grid-column: auto; }
+}
+@media (max-width: 620px) {
+  .contract-results { grid-template-columns: 1fr; }
+  .contract-fields { gap: 12px; }
+  .pnl { margin-top: 16px; }
+}
+@media (max-width: 360px) {
+  .contract-fields select { font-size: 14px; padding: 0 5px; }
+}

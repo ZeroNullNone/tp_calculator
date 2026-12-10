@@ -200,8 +200,10 @@
       error(input, byId(key + "-error"), note);
     }
     output(byId("notional"), trade.notional);
-    byId("direction").hidden = !trade.direction;
-    byId("direction").textContent = trade.direction > 0 ? "Long" : trade.direction < 0 ? "Short" : "";
+    const directionLabel = byId("direction");
+    directionLabel.hidden = !trade.direction;
+    directionLabel.textContent = trade.direction > 0 ? "Long" : trade.direction < 0 ? "Short" : "";
+    directionLabel.dataset.side = directionLabel.textContent;
     renderLevels(result);
     renderComparison(trade, result);
     for (const [key, row] of Object.entries(presetRows)) {

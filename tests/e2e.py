@@ -3,27 +3,241 @@ import argparse
 import json
 import math
 import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts" / "e2e"
 
 
-def verify(browser):
+def verify_badge(page, direction):
+    badge = page.locator("#direction")
+    assert badge.inner_text() == direction
+    color = badge.evaluate("el => getComputedStyle(el).color")
+    assert color == {"Long": "rgb(105, 214, 160)", "Short": "rgb(255, 133, 141)"}[direction]
+
+
+def verify_contracts(page):
+    el = page.locator
+    assert page.title() == "Contract Calculator"
+    assert el(".page-nav [aria-current]").inner_text() == "Contracts"
+    modes = page.get_by_role("navigation", name="Contract type")
+    assert modes.get_by_role("link").all_inner_texts() == ["Linear", "Inverse"]
+    assert modes.get_by_role("link", name="Linear").get_attribute("aria-current") == "true"
+    assert el("#leverage").input_value() == "100"
+    assert el("#scope").input_value() == "total"
+
+    def fill(**values):
+        for name, value in values.items():
+            el("#" + name).fill(str(value))
+
+    def shows(**values):
+        observed = {}
+        for name, expected in values.items():
+            observed[name] = el("#" + name.replace("_", "-")).inner_text()
+            assert observed[name] == expected, (name, observed[name], expected)
+        return observed
+
+    def english_page():
+        assert el("html").get_attribute("lang") == "en"
+        assert page.evaluate(r"!/\p{Script=Han}/u.test(document.body.textContent)")
+        assert page.evaluate(r"!/\bUSD\b/.test(document.body.textContent)")
+
+    def open_mode(name):
+        modes.get_by_role("link", name=name).click()
+        expect(el("#settlement-title")).to_have_text(name + " settlement")
+
+    def verify_layout():
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        form_grid = el("#trade .contract-fields")
+        assert form_grid.count() == 1
+        assert form_grid.locator("input, select").count() == 8
+        assert form_grid.evaluate("""grid => {
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+            return columns === (innerWidth > 760 ? 4 : 2);
+        }""")
+        for selector in ["#position-equivalent", "#stop-pnl-equivalent"]:
+            secondary = el(selector)
+            assert secondary.is_visible()
+            assert secondary.evaluate("""amount => {
+                const primary = amount.parentElement.querySelector("strong");
+                return amount.getBoundingClientRect().top >= primary.getBoundingClientRect().bottom
+                    && parseFloat(getComputedStyle(amount).fontSize) < parseFloat(getComputedStyle(primary).fontSize);
+            }""")
+
+    english_page()
+    assert page.get_by_label("Wallet size", exact=True).is_visible()
+    assert el("#balance-unit").inner_text() == "USDT"
+    # Old drafts may include an extra balance, which must not affect the single-balance model.
+    page.evaluate("""() => {
+        localStorage.setItem("contract-calculator.linear", JSON.stringify({instruments: {BTC: {held: "8"}}}));
+        localStorage.setItem("contract-calculator.inverse", JSON.stringify({wallet: "80000"}));
+    }""")
+    page.reload()
+    shows(position_size="—", stop_percent="—", exit_pnl="—")
+    assert el("#stop-pnl-equivalent").is_hidden()
+    fill(balance=30000, risk=10)
+    shows(wallet_entry="30,000.00 USDT", damage="3,000.00 USDT", position_size="—")
+    fill(entry=50000, stop=45000)
+    verify_badge(page, "Long")
+    shows(position_size="30,000.00 USDT", position_equivalent="0.6 BTC", stop_percent="10.00%",
+          stop_pnl="−3,000.00 USDT", stop_pnl_equivalent="−0.06666667 BTC", wallet_stop="27,000.00 USDT",
+          margin="300.00 USDT", exit_pnl="−3,000.00 USDT")
+    fill(leverage=2, exit=62500)
+    shows(exit_pnl="+7,500.00 USDT", margin_return="+50.00%", margin_equity="22,500.00 USDT",
+          stop_pnl_equivalent="−0.06666667 BTC")
+    fill(stop=55000)
+    verify_badge(page, "Short")
+    shows(exit_pnl="−7,500.00 USDT", stop_pnl_equivalent="−0.05454545 BTC")
+    fill(stop=50000)
+    assert el("#stop").get_attribute("aria-invalid") == "true"
+    shows(position_size="—", wallet_stop="—")
+    assert el("#direction").is_hidden() and el("#stop-pnl-equivalent").is_hidden()
+    fill(stop=49000, exit="", balance=25000, leverage=10)
+    el("#scope").select_option("total")
+    cash_example = shows(position_size="125,000.00 USDT", position_equivalent="2.5 BTC", wallet_stop="22,500.00 USDT", wallet_return="−10.00%")
+    fill(balance="")
+    shows(wallet_entry="—", position_size="—")
+    fill(balance=25000)
+    el("#scope").select_option("contract")
+    page.reload()
+    assert el("#scope").input_value() == "contract"
+    shows(position_size="125,000.00 USDT", wallet_stop="22,500.00 USDT", wallet_return="−10.00%")
+    el("#scope").select_option("total")
+    verify_layout()
+    el("#scope").blur()
+    page.screenshot(path=ARTIFACTS / "contracts-desktop.png", full_page=True)
+
+    open_mode("Inverse")
+    assert page.get_by_label("BTC held", exact=True).is_visible()
+    assert el("#balance-unit").inner_text() == "BTC"
+    assert el("#entry").input_value() == "" and el("#balance").input_value() == ""
+    assert el("#leverage").input_value() == "100"
+    assert el("#scope").input_value() == "contract"
+    shows(position_size="—")
+    fill(balance=0.5, entry=50000, stop=49000, risk=10)
+    contract_example = shows(position_size="2.5 BTC", position_equivalent="125,000.00 USDT",
+                             exit_pnl="−0.05102041 BTC", stop_pnl="−0.05102041 BTC", stop_pnl_equivalent="−2,500.00 USDT",
+                             wallet_stop="0.44897959 BTC", wallet_return="−12.00% in USDT terms")
+    el("#scope").select_option("total")
+    page.reload()
+    assert el("#scope").input_value() == "total"
+    total_example = shows(position_size="2 BTC", position_equivalent="100,000.00 USDT", holding_pnl="−500.00 USDT",
+                          exit_pnl="−0.04081633 BTC", exit_equivalent="−2,000.00 USDT",
+                          margin="0.02 BTC", margin_equivalent="1,000.00 USDT",
+                          wallet_stop="0.45918367 BTC", wallet_return="−10.00% in USDT terms")
+    fill(exit=62500, leverage=10)
+    shows(exit_pnl="+0.4 BTC", margin="0.2 BTC", margin_equity="37,500.00 USDT")
+    el("#leverage").blur()
+    page.screenshot(path=ARTIFACTS / "inverse-desktop.png", full_page=True)
+    fill(leverage=2)
+    shows(exit_pnl="+0.4 BTC", exit_equivalent="+25,000.00 USDT", margin_return="+40.00%",
+          margin_equity="87,500.00 USDT", stop_pnl="−0.04081633 BTC", stop_pnl_equivalent="−2,000.00 USDT",
+          wallet_stop="0.45918367 BTC")
+    fill(stop=51000, exit="")
+    verify_badge(page, "Short")
+    shows(holding_pnl="+500.00 USDT", contract_budget="3,000.00 USDT", position_size="3 BTC",
+          stop_pnl="−0.05882353 BTC", wallet_stop="0.44117647 BTC")
+    fill(stop=45000)
+    shows(contract_budget="0.00 USDT", position_size="0 BTC", wallet_stop="0.5 BTC")
+    assert el("#budget-note").is_visible()
+    fill(stop=40000)
+    shows(contract_budget="0.00 USDT", wallet_stop="0.5 BTC", wallet_return="−20.00% in USDT terms")
+    assert el("#budget-note").is_visible()
+    fill(entry=33.3, stop=29.97, balance=5)
+    shows(contract_budget="0.00 USDT", position_size="0 BTC", wallet_stop="5 BTC")
+    fill(entry=50000, balance=0.5)
+    fill(stop=49000)
+    assert el("#budget-note").is_hidden()
+    for name in ["balance", "entry", "stop", "risk"]:
+        field = el("#" + name)
+        previous = field.input_value()
+        field.fill("-1")
+        assert field.get_attribute("aria-invalid") == "true"
+        shows(position_size="—")
+        field.fill(previous)
+    fill(risk=100.01)
+    shows(damage="—", position_size="—")
+    fill(risk=0.5)
+    shows(damage="125.00 USDT", contract_budget="0.00 USDT")
+    fill(risk=100)
+    shows(damage="25,000.00 USDT")
+    fill(risk=10, leverage=0, exit=-1)
+    shows(position_size="2 BTC", margin="—", exit_pnl="—")
+    fill(leverage=3, exit="")
+    for symbol, entry, stop, balance, notional in [
+        ("ETH", "3000", "3150", "10", "60,000.00 USDT"),
+        ("XAU", "2000", "1950", "15", "120,000.00 USDT"),
+        ("XAG", "25", "26.5", "1200", "50,000.00 USDT"),
+    ]:
+        el("#symbol").select_option(symbol)
+        assert el("#entry").input_value() == "" and el("#balance").input_value() == ""
+        assert page.get_by_label(symbol + " held", exact=True).is_visible()
+        el("#scope").select_option("contract")
+        fill(entry=entry, stop=stop, balance=balance)
+        shows(position_equivalent=notional, stop_pnl_equivalent="−3,000.00 USDT",
+              stop_pnl=f"−{3000 / float(stop):.8f} {symbol}")
+        assert el("#position-size").inner_text().endswith(" " + symbol)
+        assert el("#wallet-stop").inner_text().endswith(" " + symbol)
+        assert el("#metal-note").is_visible() == (symbol in ["XAU", "XAG"])
+    page.reload()
+    assert el("#settlement-title").inner_text() == "Inverse settlement"
+    assert el("#symbol").input_value() == "XAG"
+    assert el("#balance").input_value() == "1200"
+    assert el("#leverage").input_value() == "3"
+    el("#symbol").select_option("BTC")
+    assert el("#balance").input_value() == "0.5"
+    el("#scope").select_option("total")
+    shows(position_size="2 BTC")
+    open_mode("Linear")
+    assert el("#leverage").input_value() == "10" and el("#scope").input_value() == "total"
+    shows(position_size="125,000.00 USDT", position_equivalent="2.5 BTC", wallet_stop="22,500.00 USDT")
+    el("#symbol").select_option("ETH")
+    assert el("#balance").input_value() == "25000" and el("#balance-unit").inner_text() == "USDT"
+    el("#symbol").select_option("BTC")
+    page.go_back()
+    expect(el("#settlement-title")).to_have_text("Inverse settlement")
+    page.go_forward()
+    expect(el("#settlement-title")).to_have_text("Linear settlement")
+    for name in ["Inverse", "Linear"]:
+        open_mode(name)
+        for width in [820, 520, 390, 320]:
+            page.set_viewport_size({"width": width, "height": 844})
+            verify_layout()
+        page.screenshot(path=ARTIFACTS / (name.lower() + "-mobile.png"), full_page=True)
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    page.get_by_role("link", name="TP Calculator", exact=True).click()
+    english_page()
+    fill(entry=1234)
+    page.get_by_role("link", name="Contracts", exact=True).click()
+    assert el("#settlement-title").inner_text() == "Linear settlement"
+    shows(position_size="125,000.00 USDT", position_equivalent="2.5 BTC")
+    page.get_by_role("link", name="TP Calculator", exact=True).click()
+    assert el("#entry").input_value() == "1,234.00"
+    fill(entry="")
+    return [{"scenario": "Linear USDT wallet", "observed": cash_example},
+            {"scenario": "Inverse sizing from 0.5 BTC", "contract_only": contract_example, "total_wallet": total_example},
+            {"scenario": "Short offset, exhausted budgets, optional exit and validation"},
+            {"scenario": "Independent contract and symbol drafts, navigation, mobile layouts and English UI"}]
+
+
+def verify(browser, base_url):
     context = browser.new_context(viewport={"width": 1440, "height": 1000}, color_scheme="light")
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(5000)
-    page.goto((ROOT / "index.html").as_uri())
+    page.goto(base_url)
     el = page.locator
     prices = el('[data-key="price"]')
     weights = el('[data-key="allocation"]')
-    results = []
+    results = verify_contracts(page)
 
     def metric(selector, expected):
         raw = el(selector).get_attribute("data-value")
@@ -31,7 +245,7 @@ def verify(browser):
         return float(raw)
 
     def scenario(name, direction, single, average, profit, difference):
-        assert direction in el("#direction").inner_text()
+        verify_badge(page, direction)
         metrics = {key: metric("#" + key, expected) for key, expected in [
             ("single-profit", single), ("avg-b", average), ("profit-b", profit), ("difference", difference)
         ]}
@@ -267,8 +481,8 @@ def verify(browser):
     return results
 
 
-def verify_browser_restart(chromium, channel):
-    url = (ROOT / "index.html").as_uri()
+def verify_browser_restart(chromium, channel, base_url):
+    url = base_url + "tp.html"
     with TemporaryDirectory(prefix="tp-calculator-e2e-") as profile:
         with chromium.launch_persistent_context(profile, channel=channel) as session:
             page = session.pages[0]
@@ -306,12 +520,16 @@ if __name__ == "__main__":
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     report = ARTIFACTS / "results.json"
     try:
-        with sync_playwright() as playwright:
+        handler = partial(SimpleHTTPRequestHandler, directory=ROOT)
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as playwright:
+            Thread(target=server.serve_forever, daemon=True).start()
+            base_url = f"http://127.0.0.1:{server.server_port}/"
             browser = playwright.chromium.launch(channel=args.channel)
-            results = verify(browser)
+            results = verify(browser, base_url)
             data = {"status": "passed", "browser": browser.version, "checks": results}
             browser.close()
-            results.append(verify_browser_restart(playwright.chromium, args.channel))
+            results.append(verify_browser_restart(playwright.chromium, args.channel, base_url))
+            server.shutdown()
     except Exception as exc:
         report.write_text(json.dumps({"status": "failed", "error": repr(exc)}, indent=2), encoding="utf-8")
         raise
