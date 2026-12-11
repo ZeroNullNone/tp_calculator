@@ -66,7 +66,7 @@
     const output = document.getElementById(id);
     const valid = Number.isFinite(value);
     output.classList.toggle("positive", valid && signed && value > 0);
-    output.classList.toggle("negative", valid && signed && value < 0);
+    output.classList.toggle("negative", valid && value < 0);
     if (!valid) {
       output.textContent = "—";
       return;
@@ -175,8 +175,8 @@
       ? "Wallet at entry = asset held × entry price. Holdings P&L = asset held × (stop − entry). Contract only uses the risk budget directly. Total wallet adds holdings P&L to that budget, with a minimum contract loss budget of zero. Wallet at stop includes both holdings and contract P&L."
       : "Wallet at entry equals the USDT balance. Both risk targets use the same contract loss budget. Wallet at stop equals the starting balance plus contract P&L at the stop.";
     byId("intro-copy").textContent = inverse
-      ? "Size an asset-settled position from your wallet risk and stop price."
-      : "Size a USDT-settled position from your wallet risk and stop price.";
+      ? "Set your entry, stop and risk budget to see how the trade affects your collateral."
+      : "Set your entry, stop and risk budget to see how the trade affects your USDT wallet.";
     byId("settlement-title").textContent = inverse ? "Inverse settlement" : "Linear settlement";
     byId("return-label").textContent = inverse ? "Return on asset margin" : "Return on USDT margin";
     byId("settlement-formula").textContent = inverse

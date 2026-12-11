@@ -1,75 +1,137 @@
-.contract-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; }
-.contract-switch a { min-width: 90px; padding: 6px 14px; border-radius: 5px; color: var(--muted); text-align: center; text-decoration: none; font-weight: 550; }
-.contract-switch a:hover { color: var(--ink); }
-.contract-switch [aria-current] { background: var(--tint); color: var(--active); }
-.contract-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.risk-hint { margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
-.sizing { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 0; }
-.sizing small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-#budget-note { margin-bottom: 0; }
-.unit-field {
+.contract-workspace {
+  max-width: 1280px;
+  padding-block: clamp(24px, 3.2vw, 46px) 48px;
+  font-variant-numeric: tabular-nums;
+}
+.contract-intro, .contract-heading, .trade-heading {
   display: flex;
   align-items: center;
-  margin-top: 6px;
-  border: 1px solid var(--line);
+  gap: 12px;
+}
+.contract-intro, .contract-heading, .trade-heading { justify-content: space-between; }
+.contract-intro h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 650;
+  line-height: 1.05;
+}
+.contract-intro p, .risk-hint, .estimate-note, .formula-note p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.contract-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--surface-strong);
+}
+.contract-switch a {
+  min-width: 82px;
+  padding: 8px 12px;
   border-radius: 6px;
-  background: var(--field);
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
 }
-.unit-field:focus-within { border-color: var(--focus); }
-.unit-field:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.unit-field input:focus-visible { outline: 0; }
-.unit-field:has([aria-invalid="true"]) { border-color: var(--red); }
-.unit-field input[type="number"] {
-  height: 42px;
-  border: 0;
-  background: transparent;
-  font-size: 16px;
-  appearance: textfield;
-}
-.unit-field input::-webkit-inner-spin-button { appearance: none; }
-.unit-field span { margin-right: 10px; font: 550 12px var(--sans); color: var(--muted); }
-.contract-fields select {
-  width: 100%;
-  height: 44px;
-  margin-top: 6px;
-  padding: 0 10px;
-  font: 16px var(--sans);
-  cursor: pointer;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--field);
-  color: var(--ink);
-}
+.contract-switch a:hover { color: var(--ink); }
+.contract-switch a[aria-current] { background: var(--canvas); color: var(--primary-dark); }
 
-.contract-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
-.contract-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
-.pnl > span, .contract-card dt { color: var(--muted); font-size: 13px; }
-.symbol { padding: 3px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--accent); font-size: 11px; font-weight: 650; letter-spacing: .035em; }
-.pnl { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 6px; margin: 22px 0 15px; padding: 14px 16px; border-radius: 7px; background: var(--soft); }
-.pnl strong { grid-column: 1 / -1; }
-.contract-card small { font-size: 12px; color: var(--muted); font-weight: 450; }
-#margin-equivalent { display: block; }
-.pnl strong { display: block; font-size: clamp(23px, 3.2vw, 38px); font-weight: 550; line-height: 1.25; letter-spacing: -.04em; overflow-wrap: anywhere; }
-.contract-card dl, .contract-card dd { margin: 0; }
-.contract-card dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; }
-.contract-card dd { text-align: right; font-weight: 550; overflow-wrap: anywhere; min-width: 0; }
-.contract-card dl > div:last-child { border-top: 1px solid var(--line); padding: 13px 0 0; margin-top: 6px; }
-.estimate-note, .formula-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
-.estimate-note { margin: 16px 0; }
-.formula-note { margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
-.formula-note summary { width: fit-content; cursor: pointer; color: var(--ink); font-weight: 550; }
-.formula-note p { margin-top: 8px; max-width: 85ch; }
-.formula-note a { color: var(--active); }
-@media (max-width: 760px) {
-  .contract-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sizing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sizing > :first-child { grid-column: auto; }
+.contract-workspace .trade-form { margin-top: 24px; }
+.trade-heading { min-height: 28px; }
+.contract-workspace h2 { font-size: 1.2rem; }
+.contract-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
-@media (max-width: 620px) {
-  .contract-results { grid-template-columns: 1fr; }
-  .contract-fields { gap: 12px; }
-  .pnl { margin-top: 16px; }
+.contract-fields > div { min-width: 0; }
+.contract-fields select { cursor: pointer; }
+.contract-fields .unit-field input { appearance: textfield; }
+.contract-fields .unit-field input::-webkit-inner-spin-button { appearance: none; }
+.contract-fields .unit-field > span { border-left: 0; }
+
+.trade-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 16px;
+  border-radius: 7px;
+  background: var(--surface-strong);
+}
+.trade-summary dt, .contract-card dt { color: var(--muted); font-size: .82rem; }
+.trade-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(1.12rem, 2.15vw, 1.58rem);
+  font-weight: 650;
+  line-height: 1.25;
+}
+.trade-summary dd, .contract-card dd { min-width: 0; overflow-wrap: anywhere; }
+.trade-summary small, .contract-card small {
+  display: block;
+  margin-top: 3px;
+  font-size: .78rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.trade-summary small:not(.positive, .negative), .contract-card small:not(.positive, .negative) { color: var(--muted); }
+
+.contract-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.contract-heading { flex-wrap: wrap; align-items: baseline; }
+.result-details > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+}
+.result-details dd { text-align: right; font-size: .92rem; font-weight: 600; }
+.result-details > div:last-child { margin-top: 6px; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.symbol { padding: 3px 7px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: .74rem; font-weight: 600; }
+.outcome {
+  padding: 14px 16px;
+  margin: 22px 0 15px;
+  border-radius: 7px;
+  background: var(--surface-strong);
+}
+.outcome strong {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(1.45rem, 3.2vw, 2.38rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.risk-hint { margin: 8px 0 14px; }
+.estimate-note { margin-top: 14px; }
+.formula-note { padding-top: 16px; margin-top: 22px; border-top: 1px solid var(--line); }
+.formula-note summary { width: fit-content; cursor: pointer; font-size: .86rem; font-weight: 600; }
+.formula-note p { max-width: 85ch; }
+.formula-note a { color: var(--primary-dark); }
+
+@media (max-width: 760px) {
+  .contract-intro { flex-wrap: wrap; align-items: start; }
+  .contract-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .trade-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .contract-switch a { min-width: 77px; }
+  .contract-workspace .trade-form { margin-top: 18px; }
+  .contract-results { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+  .trade-summary { padding: 12px; }
+  .outcome { margin-top: 16px; }
 }
 @media (max-width: 360px) {
-  .contract-fields select { font-size: 14px; padding: 0 5px; }
+  .contract-fields { grid-template-columns: 1fr; }
 }

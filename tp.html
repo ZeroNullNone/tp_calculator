@@ -3,79 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#171717">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="theme.js"></script>
   <meta name="description" content="Compare a single take-profit target with a split exit.">
   <title>TP Calculator</title>
-  <link rel="icon" type="image/svg+xml" href="tp-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="outfit.css">
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="styles.css">
   <script src="calculator.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <nav class="page-nav" aria-label="Calculators">
-      <a href="index.html">Contracts</a>
-      <a href="tp.html" aria-current="page">TP Calculator</a>
-    </nav>
-    <header class="intro">
-      <img src="tp-mark.svg" alt="" width="54" height="54">
-      <div><h1>TP Calculator</h1><p>Compare a single take-profit target with a split exit. Prices and profits are in USDT.</p></div>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-brand" href="index.html"><img src="mark.svg" alt="" width="28" height="28">FN <span>Calculator</span></a>
+      <nav class="page-nav" aria-label="Calculators">
+        <a href="index.html">Contracts</a>
+        <a href="tp.html" aria-current="page">TP Calculator</a>
+        <a href="compound.html">Compound</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path class="icon-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          <g class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="app-shell tp-workspace">
+    <header class="tp-intro">
+      <div>
+        <h1 id="calculator-title">TP Calculator</h1>
+        <p>Compare a single take-profit target with a split exit. Prices and profits are in USDT.</p>
+      </div>
+      <dl class="trade-foot">
+        <div><dt>Position value</dt><dd id="notional">—</dd></div>
+        <div><dt>Single TP profit</dt><dd id="single-profit">—</dd></div>
+      </dl>
     </header>
 
-    <section class="panel" aria-labelledby="trade-title">
+    <section class="calculator-card trade-form" aria-labelledby="trade-title">
       <div class="heading"><h2 id="trade-title">Trade setup</h2><span id="direction" hidden></span></div>
       <div class="trade-inputs">
-        <label>Entry price<input id="entry" inputmode="decimal" autocomplete="off" placeholder="Enter price"><small class="error" id="entry-error"></small></label>
+        <label>Entry price<span class="unit-field"><input id="entry" inputmode="decimal" autocomplete="off" placeholder="Enter price"><span aria-hidden="true">USDT</span></span><small class="error" id="entry-error"></small></label>
         <label>Position size<input id="size" inputmode="decimal" autocomplete="off" placeholder="Enter quantity"><small class="error" id="size-error"></small></label>
-        <label>Single TP price<input id="single" inputmode="decimal" autocomplete="off" placeholder="Enter target"><small class="error" id="single-error"></small></label>
-      </div>
-      <div class="trade-foot"><span>Position value <b id="notional">—</b></span><span>Single TP profit <b id="single-profit">—</b></span></div>
-    </section>
-
-    <section class="panel" aria-labelledby="split-title">
-      <div class="heading"><h2 id="split-title">Split take profit</h2><button id="add" class="add"><span aria-hidden="true">+</span> Add level</button></div>
-      <div class="split-layout">
-        <div class="editor">
-          <div class="level-grid level-head" aria-hidden="true"><span>Level</span><span>Target price</span><span>Allocation</span><span>Close qty</span><span>Profit</span><span></span></div>
-          <div id="levels"></div>
-          <div class="allocation-foot"><span>Total allocated <b id="allocation">—</b></span><button id="normalize" class="link-btn">Normalize to 100%</button></div>
-          <div id="allocation-bar" class="allocation-bar" aria-hidden="true"></div>
-          <p id="allocation-note" class="error" role="status"></p>
-        </div>
-        <aside class="presets" aria-labelledby="presets-title">
-          <h3 id="presets-title">Allocation presets</h3>
-          <div class="tools" role="group" aria-labelledby="presets-title"></div>
-          <p>Weights run from the nearest target to the farthest.</p>
-        </aside>
+        <label>Single TP price<span class="unit-field"><input id="single" inputmode="decimal" autocomplete="off" placeholder="Enter target"><span aria-hidden="true">USDT</span></span><small class="error" id="single-error"></small></label>
       </div>
     </section>
-
-    <section class="panel comparison" aria-labelledby="comparison-title">
-      <div class="heading"><h2 id="comparison-title">Profit comparison</h2></div>
-      <p id="compare-note" role="status">Enter your trade and allocate 100% to see the results.</p>
-      <div id="results" hidden>
-        <div class="summary">
-          <div><span>Split − single profit</span><strong id="difference"></strong></div>
-          <div><span>Profit improvement</span><strong id="improvement"></strong></div>
-          <div><span>Return difference (pp)</span><strong id="points"></strong></div>
+    <p id="storage-error" class="error" hidden>Your browser could not save these inputs.</p>
+    <section class="calculator-card tp-plan" aria-labelledby="split-title">
+      <div class="editor">
+        <div class="heading"><h2 id="split-title">Split take profit</h2><button id="add" class="add"><span aria-hidden="true">+</span> Add level</button></div>
+        <div class="level-grid level-head" aria-hidden="true"><span>Level</span><span>Target price</span><span>Allocation</span><span>Close qty</span><span>Profit</span><span></span></div>
+        <div id="levels"></div>
+        <div class="allocation-foot"><span>Total allocated <b id="allocation">—</b></span><button id="normalize" class="link-btn">Normalize to 100%</button></div>
+        <div id="allocation-bar" class="allocation-bar" aria-hidden="true"></div>
+        <p id="allocation-note" class="error" role="status"></p>
+      </div>
+      <aside class="presets" aria-labelledby="presets-title">
+        <h3 id="presets-title">Allocation presets</h3>
+        <p>Weights run from the nearest target to the farthest.</p>
+        <div class="tools" role="group" aria-labelledby="presets-title"></div>
+      </aside>
+    </section>
+    <section class="calculator-card tp-comparisons" aria-labelledby="comparison-title">
+      <div class="comparison">
+        <div class="heading"><h2 id="comparison-title">Profit comparison</h2></div>
+        <p id="compare-note" role="status">Enter your trade and allocate 100% to see the results.</p>
+        <div id="results" hidden>
+          <div class="summary">
+            <div><span>Split − single profit</span><strong id="difference"></strong></div>
+            <div><span>Profit improvement</span><strong id="improvement"></strong></div>
+            <div><span>Return difference (pp)</span><strong id="points"></strong></div>
+          </div>
+          <table class="comparison-table">
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Avg. exit</th><th scope="col">Total profit</th><th scope="col">Return</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Single TP</th><td id="avg-a"></td><td><b id="profit-a"></b><span class="rail" aria-hidden="true"><i id="chart-a"></i></span></td><td id="rate-a"></td></tr>
+              <tr><th scope="row">Split TP</th><td id="avg-b"></td><td><b id="profit-b"></b><span class="rail" aria-hidden="true"><i id="chart-b"></i></span></td><td id="rate-b"></td></tr>
+            </tbody>
+          </table>
         </div>
-        <table class="comparison-table">
-          <thead><tr><th scope="col">Strategy</th><th scope="col">Avg. exit</th><th scope="col">Total profit</th><th scope="col">Return</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Single TP</th><td id="avg-a"></td><td><b id="profit-a"></b><span class="rail" aria-hidden="true"><i id="chart-a"></i></span></td><td id="rate-a"></td></tr>
-            <tr><th scope="row">Split TP</th><td id="avg-b"></td><td><b id="profit-b"></b><span class="rail" aria-hidden="true"><i id="chart-b"></i></span></td><td id="rate-b"></td></tr>
-          </tbody>
-        </table>
       </div>
       <section class="preset-comparison" aria-labelledby="preset-comparison-title">
         <h3 id="preset-comparison-title">Compare allocation presets</h3>
-        <div class="table-wrap"><table class="preset-table"><thead><tr>
-          <th scope="col">Preset</th><th scope="col">Allocation (%)</th><th scope="col">Avg. exit</th><th scope="col">Profit</th><th scope="col">Difference</th><th scope="col">Improvement</th>
-        </tr></thead><tbody id="preset-rows"></tbody></table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="preset-comparison-title">
+          <table class="preset-table">
+            <thead><tr>
+              <th scope="col">Preset</th><th scope="col">Allocation (%)</th><th scope="col">Avg. exit</th><th scope="col">Profit</th><th scope="col">Difference</th><th scope="col">Improvement</th>
+            </tr></thead>
+            <tbody id="preset-rows"></tbody>
+          </table>
+        </div>
       </section>
     </section>
-    <p id="storage-error" class="error" hidden>Your browser could not save these inputs.</p>
   </main>
   <template id="level-template">
     <div class="level level-grid">

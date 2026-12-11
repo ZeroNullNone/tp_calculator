@@ -3,35 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#171717">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="theme.js"></script>
   <meta name="description" content="Size a BTC, ETH, gold or silver position from your stop price and loss budget. Size linear and inverse positions using contract or total wallet risk.">
   <title>Contract Calculator</title>
-  <link rel="icon" type="image/svg+xml" href="tp-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="outfit.css">
+  <link rel="stylesheet" href="shell.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="contracts.css">
   <script src="contract-risk.js" defer></script>
   <script src="contracts.js" defer></script>
 </head>
 <body>
-  <main>
-    <nav class="page-nav" aria-label="Calculators">
-      <a href="index.html" aria-current="page">Contracts</a>
-      <a href="tp.html">TP Calculator</a>
-    </nav>
-    <header class="intro">
-      <img src="tp-mark.svg" alt="" width="54" height="54">
-      <div><h1>Contract Calculator</h1><p id="intro-copy">Size a USDT-settled position from your wallet risk and stop price.</p></div>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-brand" href="index.html"><img src="mark.svg" alt="" width="28" height="28">FN <span>Calculator</span></a>
+      <nav class="page-nav" aria-label="Calculators">
+        <a href="index.html" aria-current="page">Contracts</a>
+        <a href="tp.html">TP Calculator</a>
+        <a href="compound.html">Compound</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path class="icon-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          <g class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="app-shell contract-workspace">
+    <header class="contract-intro">
+      <div>
+        <h1 id="calculator-title">Contract Calculator</h1>
+        <p id="intro-copy">Set your entry, stop and risk budget to see how the trade affects your USDT wallet.</p>
+      </div>
+      <nav class="contract-switch" aria-label="Contract type">
+        <a href="#linear" aria-current="true">Linear</a><a href="#inverse">Inverse</a>
+      </nav>
     </header>
 
-    <nav class="contract-switch" aria-label="Contract type">
-      <a href="#linear" aria-current="true">Linear</a><a href="#inverse">Inverse</a>
-    </nav>
-    <form id="trade" class="panel" aria-labelledby="trade-title">
-      <div class="heading">
-        <h2 id="trade-title">Trade setup</h2>
-        <span id="direction" role="status" hidden></span>
-      </div>
+    <form id="trade" class="trade-form calculator-card" aria-labelledby="trade-title">
+      <div class="trade-heading"><h2 id="trade-title">Trade setup</h2><span id="direction" role="status" hidden></span></div>
       <div class="contract-fields">
         <div>
           <label for="symbol">Symbol</label>
@@ -77,21 +91,21 @@
           <small class="error" id="leverage-error"></small>
         </div>
       </div>
-      <div class="summary sizing" aria-live="polite">
-        <div><span>Position size</span><strong id="position-size">—</strong><small id="position-equivalent" title="Equivalent at entry" hidden></small></div>
-        <div><span>Stop distance</span><strong id="stop-percent">—</strong></div>
-        <div><span>Contract P&amp;L at stop</span><strong id="stop-pnl">—</strong><small id="stop-pnl-equivalent" title="Equivalent at the stop price" hidden></small></div>
-        <div><span>Wallet at stop</span><strong id="wallet-stop">—</strong><small id="wallet-return" title="Change in USDT wallet value from entry" hidden></small></div>
-      </div>
+      <dl class="trade-summary" aria-label="Trade summary" aria-live="polite">
+        <div><dt>Position size</dt><dd><strong id="position-size">—</strong><small id="position-equivalent" title="Equivalent at entry" hidden></small></dd></div>
+        <div><dt>Stop distance</dt><dd><strong id="stop-percent">—</strong></dd></div>
+        <div><dt>Contract P&amp;L at stop</dt><dd><strong id="stop-pnl">—</strong><small id="stop-pnl-equivalent" title="Equivalent at the stop price" hidden></small></dd></div>
+        <div><dt>Wallet at stop</dt><dd><strong id="wallet-stop">—</strong><small id="wallet-return" title="Change in USDT wallet value from entry" hidden></small></dd></div>
+      </dl>
       <p id="budget-note" class="estimate-note" role="status" hidden>The holdings alone use the entire risk budget at this stop. The additional contract size is zero.</p>
       <p id="storage-error" class="error" hidden>Your browser could not save these inputs.</p>
     </form>
 
     <div class="contract-results" aria-live="polite">
-      <section class="panel contract-card" aria-labelledby="risk-title">
-        <div class="contract-heading"><h2 id="risk-title">Risk breakdown</h2></div>
+      <section class="contract-card calculator-card" aria-labelledby="risk-title">
+        <h2 id="risk-title">Risk breakdown</h2>
         <p class="risk-hint" id="scope-hint">Apply the risk budget to the contract loss at the stop.</p>
-        <dl>
+        <dl class="result-details">
           <div><dt>Wallet at entry</dt><dd id="wallet-entry">—</dd></div>
           <div><dt>Risk budget (Damage Cost)</dt><dd id="damage">—</dd></div>
           <div id="holdings-row" hidden><dt>Holdings P&amp;L at stop</dt><dd id="holding-pnl">—</dd></div>
@@ -99,10 +113,13 @@
           <div><dt>Net wallet P&amp;L at stop</dt><dd id="wallet-change">—</dd></div>
         </dl>
       </section>
-      <section class="panel contract-card" aria-labelledby="settlement-title">
+      <section class="contract-card calculator-card" aria-labelledby="settlement-title">
         <div class="contract-heading"><h2 id="settlement-title">Linear settlement</h2><span id="settlement-symbol" class="symbol">BTC / USDT</span></div>
-        <div class="pnl"><span id="pnl-label">P&amp;L at stop</span><small id="exit-equivalent" hidden></small><strong id="exit-pnl">—</strong></div>
-        <dl>
+        <dl class="outcome">
+          <dt id="pnl-label">P&amp;L at stop</dt>
+          <dd><strong id="exit-pnl">—</strong><small id="exit-equivalent" hidden></small></dd>
+        </dl>
+        <dl class="result-details">
           <div><dt>Initial margin</dt><dd><span id="margin">—</span><small id="margin-equivalent" hidden></small></dd></div>
           <div><dt id="return-label">Return on USDT margin</dt><dd id="margin-return">—</dd></div>
           <div><dt>Margin equity at exit</dt><dd id="margin-equity">—</dd></div>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <script src="theme.js"></script>
+  <meta name="description" content="Project a starting fund with daily, monthly, or annual compounding and explore the balance year by year.">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <title>Compound Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="outfit.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="compound.css">
+  <script src="compound-projection.js" defer></script>
+  <script src="compound.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="site-brand" href="index.html"><img src="mark.svg" alt="" width="28" height="28">FN <span>Calculator</span></a>
+      <nav class="page-nav" aria-label="Calculators">
+        <a href="index.html">Contracts</a>
+        <a href="tp.html">TP Calculator</a>
+        <a href="compound.html" aria-current="page">Compound</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path class="icon-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          <g class="icon-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="app-shell calculator-shell">
+    <section class="control-pane" aria-labelledby="calculator-title">
+      <header class="control-intro">
+        <p class="section-label">Growth projection</p>
+        <h1 id="calculator-title">Compound Calculator</h1>
+        <p>See how a one-time investment grows when you reinvest each day’s, month’s or year’s return.</p>
+      </header>
+      <div class="mobile-result-preview" aria-hidden="true">
+        <span>Live projection · <span id="preview-years"></span></span><strong id="preview-balance"></strong>
+      </div>
+      <div class="control-stack">
+        <div>
+          <div class="field-heading"><label for="starting-fund">Starting fund</label><span>One-time amount</span></div>
+          <div class="compound-input">
+            <input id="starting-fund" type="number" inputmode="decimal" min="0" step="any" value="10000">
+            <label class="sr-only" for="currency">Currency</label>
+            <select id="currency">
+              <option>USD</option><option>MYR</option><option>SGD</option><option>EUR</option><option>GBP</option><option>AUD</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <div class="field-heading"><label for="return-rate" id="rate-label">Annual return rate</label><span id="rate-interval">Applied every year</span></div>
+          <div class="compound-input">
+            <input id="return-rate" type="number" min="0" max="100" step="any" inputmode="decimal" value="8" aria-describedby="return-rate-note"><span aria-hidden="true">%</span>
+          </div>
+          <p class="field-note" id="return-rate-note"></p>
+        </div>
+        <div class="horizon-field">
+          <div class="field-heading"><label for="time-horizon">Time horizon</label><output id="selected-horizon" for="time-horizon" aria-label="Selected time horizon"></output></div>
+          <input id="time-horizon" type="range" min="1" max="50" step="1" value="10">
+          <div class="range-bounds" aria-hidden="true"><span>1 year</span><span>50 years</span></div>
+        </div>
+        <fieldset class="frequency-field">
+          <legend>Compounding frequency</legend>
+          <div class="frequency-options">
+            <button type="button" data-frequency="daily" aria-label="Daily" aria-pressed="false">Daily<small>365× / yr</small></button>
+            <button type="button" data-frequency="monthly" aria-label="Monthly" aria-pressed="false">Monthly<small>12× / yr</small></button>
+            <button type="button" data-frequency="yearly" aria-label="Annually" aria-pressed="true">Annually<small>1× / yr</small></button>
+          </div>
+        </fieldset>
+      </div>
+      <p class="input-error" id="calculator-error" role="alert" hidden></p>
+      <div class="formula-note"><span>Formula</span><code>A = P(1 + r)<sup>n × t</sup></code></div>
+    </section>
+    <section class="result-pane" aria-label="Projection summary">
+      <p id="projection-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+      <div id="projection-content" hidden>
+        <p id="result-context" class="result-context"></p>
+        <h2 class="projection-heading">After <strong id="result-horizon"></strong>, your fund could reach <span id="projected-balance"></span></h2>
+        <p class="result-detail"><strong id="earned"></strong> growth earned · <span id="multiplier"></span>× your starting fund</p>
+        <div class="growth-composition" aria-label="Projected balance composition">
+          <div class="composition-labels"><span>Starting fund</span><span>Growth earned</span></div>
+          <div class="composition-track" aria-hidden="true"><span id="composition-start"></span></div>
+          <div class="composition-values"><span id="composition-fund"></span><strong id="composition-growth"></strong></div>
+        </div>
+        <figure class="growth-chart">
+          <figcaption class="chart-heading">
+            <div><h3>Balance trajectory</h3><p id="chart-subtitle"></p></div>
+            <div class="chart-legend" aria-hidden="true"><span><i></i>Starting fund</span><span><i></i>Growth earned</span></div>
+          </figcaption>
+          <svg id="growth-chart" viewBox="0 0 720 330" role="img" aria-label="Projected balance over time">
+            <path class="chart-grid" d="M28 98.5H692 M28 163H692 M28 227.5H692"/>
+            <rect class="chart-starting-area" id="chart-starting-area" x="28" width="664"/>
+            <path class="chart-growth-area" id="chart-growth-area"/>
+            <path class="chart-baseline" id="chart-baseline"/>
+            <path class="chart-line" id="chart-line"/>
+            <circle id="chart-end" cx="692" r="5"/>
+            <text x="28" y="318">Now</text><text x="692" y="318" text-anchor="end" id="chart-end-year"></text>
+            <text x="36" id="chart-fund-label"></text>
+          </svg>
+        </figure>
+        <section class="compound-detail" aria-labelledby="compound-detail-title">
+          <div class="detail-heading">
+            <div><h3 id="compound-detail-title">Yearly compound detail</h3><p id="compound-detail-note"></p></div>
+            <span id="row-count"></span>
+          </div>
+          <div class="compound-table-scroll" role="region" tabindex="0" aria-labelledby="compound-detail-title">
+            <table aria-describedby="compound-detail-note">
+              <caption class="sr-only">Yearly compound detail</caption>
+              <thead><tr><th scope="col">Year</th><th scope="col">Opening balance</th><th scope="col">Rate applications</th><th scope="col">Growth added</th><th scope="col">Closing balance</th></tr></thead>
+              <tbody id="yearly-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <div id="projection-empty" class="result-empty" hidden>
+        <h2>Your projection will appear here.</h2><p id="empty-note"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
